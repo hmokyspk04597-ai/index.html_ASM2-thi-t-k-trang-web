@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Việt Com Muise - Nhạc Cụ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+        }
+        .nav-link { transition: all 0.3s ease; white-space: nowrap; cursor: pointer; }
+        .nav-link:hover { background-color: #e5e7eb; }
+        .product-card { border-radius: 4px; overflow: hidden; transition: transform 0.2s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); }
+        .price-tag { background-color: #333; color: white; padding: 8px; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Chế độ hiển thị trang */
+        .page-view { display: none; }
+        .page-view.active { display: block; }
+        
+        /* Card Đăng nhập / Đăng ký */
+        .auth-card {
+            background-color: #d1d5db;
+            width: 100%;
+            max-width: 350px;
+            padding: 2.5rem 1.5rem;
+            margin: 2rem auto;
+            text-align: center;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            border: none;
+            font-size: 0.875rem;
+        }
+        .auth-btn {
+            background-color: white;
+            color: black;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            width: fit-content;
+            margin: 1rem auto;
+            display: block;
+        }
+        
+        /* Card Thanh toán */
+        .checkout-card {
+            background-color: #d1d5db;
+            width: 100%;
+            max-width: 350px;
+            padding: 2.5rem 1.5rem;
+            margin: 2rem auto;
+            text-align: center;
+            border-radius: 2rem;
+        }
+        
+        /* Tắt thanh cuộn */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Hiệu ứng highlight khi cuộn đến */
+        @keyframes highlightSection {
+            0% { background-color: #e5e7eb; }
+            100% { background-color: #d1d5db; }
+        }
+        .section-focus {
+            animation: highlightSection 1s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header & Nav (Cố định cho tất cả các trang) -->
+    <div id="header-fixed">
+        <div class="bg-gray-200 py-2 border-b border-gray-300">
+            <div class="container mx-auto flex justify-around text-[10px] sm:text-xs font-medium uppercase tracking-wider">
+                <span>mua 1 bộ giảm giá</span>
+                <span>giảm giá</span>
+                <span>đang sell</span>
+            </div>
+        </div>
+
+        <header class="bg-white py-6 border-b border-gray-100">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-bold uppercase">Theo dõi qua</span>
+                    <div class="flex space-x-2 text-sm">
+                        <i class="fab fa-facebook-f"></i>
+                        <i class="fab fa-tiktok"></i>
+                        <i class="fas fa-envelope"></i>
+                        <i class="fas fa-phone-alt"></i>
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                </div>
+
+                <div class="text-center cursor-pointer" onclick="showPage('home')">
+                    <h1 class="text-2xl font-black tracking-tighter leading-none">VIỆT COM</h1>
+                    <h2 class="text-xl font-bold tracking-[0.2em]">MUISE</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative flex items-center border border-gray-300 rounded-sm overflow-hidden">
+                        <input type="text" placeholder="Tìm kiếm sản phẩm" class="px-3 py-1 text-sm outline-none w-32 sm:w-48">
+                        <button class="bg-gray-200 px-3 py-1 border-l border-gray-300">
+                            <i class="fas fa-search text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex space-x-4 text-2xl">
+                        <i class="far fa-user cursor-pointer" onclick="showPage('login')"></i>
+                        <i class="fas fa-shopping-cart cursor-pointer" onclick="showPage('checkout')"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Thanh Menu -->
+        <nav class="bg-gray-300 border-y border-gray-400 overflow-x-auto no-scrollbar">
+            <div class="container mx-auto">
+                <ul class="flex justify-center items-center font-bold text-[11px] sm:text-sm uppercase min-w-max md:min-w-0">
+                    <li><a onclick="scrollToAbout()" class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Giới thiệu</a></li>
+                    <li><a class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Sản phẩm mới</a></li>
+                    <li><a onclick="showPage('products')" class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Sản phẩm</a></li>
+                    <li><a class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Phụ kiện</a></li>
+                    <li><a class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Khuyến mại</a></li>
+                    <li><a class="block px-4 sm:px-6 md:px-8 py-3 nav-link">Tin tức</a></li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH (VIEWS) -->
+    
+    <!-- 1. Trang Chủ (Giới thiệu) -->
+    <div id="view-home" class="page-view active">
+        <section class="container mx-auto px-4 mt-6">
+            <div class="relative w-full h-[250px] sm:h-[400px] bg-gray-100 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&q=80&w=2070" alt="Banner Nhạc cụ" class="w-full h-full object-cover">
+            </div>
+            <div class="bg-gray-200 text-center py-4 mt-6 border border-gray-300">
+                <h3 class="uppercase font-bold text-base sm:text-lg tracking-wide">Sản phẩm truy cập nhiều nhất</h3>
+            </div>
+        </section>
+
+        <section class="container mx-auto px-4 py-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <!-- Mẫu 4 sản phẩm tiêu biểu -->
+                <script>
+                    const featuredImgs = [
+                        "https://images.unsplash.com/photo-1550291652-6ea9114a47b1",
+                        "https://images.unsplash.com/photo-1514320299584-4bd007569ee7",
+                        "https://images.unsplash.com/photo-1525201548942-d8b8967d0f52",
+                        "https://images.unsplash.com/photo-1564186763535-ebb21ef52784"
+                    ];
+                    featuredImgs.forEach(img => {
+                        document.write(`
+                            <div class="product-card" onclick="showPage('checkout')">
+                                <div class="aspect-square bg-white flex items-center justify-center p-4">
+                                    <img src="${img}?q=80&w=500" class="max-h-full object-contain" alt="Sản phẩm">
+                                </div>
+                                <div class="price-tag">
+                                    <span class="text-[10px] sm:text-sm font-medium uppercase tracking-tighter">giá 12.000.000đ</span>
+                                    <i class="fas fa-shopping-cart text-[10px] sm:text-xs"></i>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+    </div>
+
+    <!-- 2. Trang Danh mục Sản phẩm -->
+    <div id="view-products" class="page-view">
+        <section class="container mx-auto px-4 py-8">
+            <div class="bg-gray-100 py-4 mb-8 text-center border-b border-gray-300">
+                <h2 class="text-xl font-black uppercase tracking-widest">Tất cả sản phẩm nhạc cụ</h2>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8">
+                <script>
+                    const allProducts = [
+                        { type: 'Guitar', url: 'https://images.unsplash.com/photo-1550291652-6ea9114a47b1' },
+                        { type: 'Guitar', url: 'https://images.unsplash.com/photo-1514320299584-4bd007569ee7' },
+                        { type: 'Guitar', url: 'https://images.unsplash.com/photo-1525201548942-d8b8967d0f52' },
+                        { type: 'Guitar', url: 'https://images.unsplash.com/photo-1564186763535-ebb21ef52784' },
+                        { type: 'Piano', url: 'https://images.unsplash.com/photo-1520527051626-6b3984393b3a' },
+                        { type: 'Piano', url: 'https://images.unsplash.com/photo-1543443374-b6fe10a6ab7b' },
+                        { type: 'Piano', url: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7' },
+                        { type: 'Piano', url: 'https://images.unsplash.com/photo-1543443258-92b04ad5ec6b' },
+                        { type: 'Drums', url: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7' },
+                        { type: 'Drums', url: 'https://images.unsplash.com/photo-1543443258-92b04ad5ec6b' },
+                        { type: 'Drums', url: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d' },
+                        { type: 'Drums', url: 'https://images.unsplash.com/photo-1550291652-6ea9114a47b1' }
+                    ];
+                    allProducts.forEach(p => {
+                        document.write(`
+                            <div class="product-card" onclick="showPage('checkout')">
+                                <div class="aspect-square bg-white flex items-center justify-center p-6 border border-gray-100">
+                                    <img src="${p.url}?q=80&w=500" class="max-h-full object-contain" alt="${p.type}">
+                                </div>
+                                <div class="price-tag">
+                                    <span class="text-[10px] sm:text-sm font-medium uppercase">giá 12.000.000đ</span>
+                                    <i class="fas fa-shopping-cart text-[10px] sm:text-xs"></i>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+    </div>
+
+    <!-- 3. Trang Đăng nhập -->
+    <div id="view-login" class="page-view">
+        <div class="auth-card shadow-lg">
+            <div class="mb-8 flex justify-center">
+                <div class="bg-black text-white p-4 rounded-lg">
+                    <i class="fas fa-user text-4xl"></i>
+                </div>
+            </div>
+            <input type="text" placeholder="nhập số điện thoại của bạn" class="auth-input">
+            <input type="password" placeholder="mật khẩu" class="auth-input">
+            <button class="auth-btn">Đăng nhập</button>
+            <div class="flex justify-center space-x-4 mt-6">
+                <button class="text-blue-600 text-xl"><i class="fab fa-facebook"></i></button>
+                <button class="text-red-500 text-xl"><i class="fab fa-google"></i></button>
+                <button class="text-gray-600 text-xl"><i class="fas fa-expand"></i></button>
+                <button onclick="showPage('home')" class="bg-white px-2 py-1 text-[10px] uppercase font-bold border border-gray-400">Quay lại</button>
+            </div>
+            <p class="mt-4 text-xs">Chưa có tài khoản? <span class="underline cursor-pointer" onclick="showPage('register')">Đăng ký</span></p>
+        </div>
+    </div>
+
+    <!-- 4. Trang Đăng ký -->
+    <div id="view-register" class="page-view">
+        <div class="auth-card shadow-lg">
+            <div class="mb-8 flex justify-center">
+                <div class="bg-black text-white p-4 rounded-lg">
+                    <i class="fas fa-user text-4xl"></i>
+                </div>
+            </div>
+            <input type="text" placeholder="nhập số điện thoại của bạn" class="auth-input">
+            <input type="password" placeholder="mật khẩu" class="auth-input">
+            <button class="auth-btn">Đăng ký</button>
+            <div class="flex justify-center space-x-4 mt-6">
+                <button class="text-blue-600 text-xl"><i class="fab fa-facebook"></i></button>
+                <button class="text-red-500 text-xl"><i class="fab fa-google"></i></button>
+                <button class="text-gray-600 text-xl"><i class="fas fa-expand"></i></button>
+                <button onclick="showPage('home')" class="bg-white px-2 py-1 text-[10px] uppercase font-bold border border-gray-400">Quay lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Trang Thanh toán -->
+    <div id="view-checkout" class="page-view">
+        <div class="checkout-card shadow-xl">
+            <div class="mb-6 flex justify-center">
+                <div class="bg-black text-white p-4 rounded-lg">
+                    <i class="fas fa-user text-4xl"></i>
+                </div>
+            </div>
+            <div class="flex items-center justify-center space-x-4 mb-8">
+                <button class="bg-white text-red-500 w-8 h-8 rounded flex items-center justify-center font-bold shadow-sm">-</button>
+                <span class="bg-white px-6 py-1 rounded font-bold text-red-500 shadow-sm">1</span>
+                <button class="bg-white text-red-500 w-8 h-8 rounded flex items-center justify-center font-bold shadow-sm">+</button>
+            </div>
+            <div class="flex justify-center space-x-2 mb-6">
+                <button onclick="showPage('products')" class="bg-white px-3 py-1 text-[8px] sm:text-[10px] uppercase font-bold border border-gray-400 hover:bg-gray-50">Chọn khác</button>
+                <button onclick="showPage('home')" class="bg-white px-3 py-1 text-[8px] sm:text-[10px] uppercase font-bold border border-gray-400 hover:bg-gray-50">Quay lại</button>
+            </div>
+            <button class="bg-white text-black font-black py-2 px-8 uppercase shadow-sm tracking-tighter">Thanh toán</button>
+        </div>
+    </div>
+
+    <!-- FOOTER CHUNG (Phần Giới thiệu / Thông tin liên hệ) -->
+    <section id="global-footer" class="container mx-auto px-4 pb-12 mt-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-0 border-t border-gray-200 pt-8">
+            <!-- Mục Dịch vụ khách hàng -->
+            <div id="customer-service" class="bg-gray-200 p-6 sm:p-8 border-r border-gray-300 transition-all duration-500">
+                <h4 class="font-bold italic text-base sm:text-lg mb-6 leading-tight uppercase">Dịch vụ khách hàng</h4>
+                <ul class="space-y-2 text-xs sm:text-sm">
+                    <li>chính sách bảo hành sản phẩm</li>
+                    <li>hỗ trợ sửa sản phẩm</li>
+                    <li>chính sách vận chuyển giao nhận</li>
+                    <li>chính sách đổi trả hàng</li>
+                </ul>
+            </div>
+            <!-- Mục Đăng ký nhận ưu đãi -->
+            <div id="newsletter-section" class="bg-gray-200 p-6 sm:p-8 transition-all duration-500">
+                <h4 class="font-bold italic text-base sm:text-lg mb-6 leading-tight uppercase">Đăng ký nhận ưu đãi</h4>
+                <div class="mb-6">
+                    <input type="email" placeholder="Nhập Gmail của bạn" class="w-full max-w-xs py-3 px-6 rounded-full text-xs sm:text-sm outline-none border border-transparent focus:border-gray-400">
+                </div>
+                <div class="text-[10px] sm:text-xs space-y-1 text-gray-600">
+                    <p>Mọi thông tin liên hệ</p>
+                    <p>Gmail [VietcomMuise.vn]</p>
+                    <p class="mt-4 font-bold">LH 0934 4443 84</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * Hàm chuyển trang
+         */
+        function showPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            const activeView = document.getElementById('view-' + pageId);
+            if (activeView) {
+                activeView.classList.add('active');
+                
+                const footer = document.getElementById('global-footer');
+                // Ẩn footer ở các trang login/checkout để tối giản
+                if (pageId === 'login' || pageId === 'register' || pageId === 'checkout') {
+                    footer.style.display = 'none';
+                } else {
+                    footer.style.display = 'block';
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /**
+         * Hàm cuộn đến phần Giới thiệu (Dịch vụ & Ưu đãi)
+         */
+        function scrollToAbout() {
+            // Nếu đang ở trang khác thì quay về Home trước
+            const homeView = document.getElementById('view-home');
+            if (!homeView.classList.contains('active')) {
+                showPage('home');
+            }
+
+            // Đợi một chút để trang home hiển thị (nếu vừa chuyển qua)
+            setTimeout(() => {
+                const footer = document.getElementById('global-footer');
+                const serviceSection = document.getElementById('customer-service');
+                const newsletterSection = document.getElementById('newsletter-section');
+
+                // Cuộn xuống footer
+                footer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Thêm hiệu ứng nháy nhẹ để người dùng chú ý
+                serviceSection.classList.add('section-focus');
+                newsletterSection.classList.add('section-focus');
+
+                // Xóa class highlight sau khi hiệu ứng kết thúc
+                setTimeout(() => {
+                    serviceSection.classList.remove('section-focus');
+                    newsletterSection.classList.remove('section-focus');
+                }, 1500);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
